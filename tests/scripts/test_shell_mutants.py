@@ -90,6 +90,8 @@ REPORT_GUARD = "scripts/popularity/report_guard.py"
 REPORT_GUARD_TESTS = "tests/scripts/test_report_guard.py"
 CHECK_PAGES = "scripts/check_pages.py"
 CHECK_PAGES_TESTS = "tests/scripts/test_check_pages.py"
+CHECK_POPULARITY = "scripts/check_popularity.py"
+CHECK_POPULARITY_TESTS = "tests/scripts/test_check_popularity.py"
 ADD_GAME = "scripts/add_game.py"
 ADD_GAME_TESTS = "tests/scripts/test_add_game.py"
 CATALOG_GUARD = "scripts/catalog_guard.py"
@@ -1610,6 +1612,34 @@ MUTANTS = [
         "error.__cause__, http.client.HTTPException",
         "error.__cause__, http.client.RemoteDisconnected",
         f"{CHECK_PAGES_TESTS}::test_an_http_client_error_through_the_default_fetch_is_retried",
+    ),
+    Mutant(
+        "check_popularity.py's default clock is in UTC, as valid_until carries an offset (#570)",
+        CHECK_POPULARITY,
+        "dt.datetime.now(dt.UTC)",
+        "dt.datetime.now()",
+        f"{CHECK_POPULARITY_TESTS}::test_the_defaults_check_this_repository_against_the_clock_in_utc",
+    ),
+    Mutant(
+        "check_popularity.py's default --repo is the repository the script is in (#570)",
+        CHECK_POPULARITY,
+        "default=Path(__file__).resolve().parents[1]",
+        "default=Path(__file__).resolve().parents[0]",
+        f"{CHECK_POPULARITY_TESTS}::test_the_defaults_check_this_repository_against_the_clock_in_utc",
+    ),
+    Mutant(
+        "a popularity.json that is not UTF-8 is malformed (exit 2), not a traceback (#570)",
+        CHECK_POPULARITY,
+        "except ValueError as error:",
+        "except json.JSONDecodeError as error:",
+        f"{CHECK_POPULARITY_TESTS}::test_a_file_that_is_not_utf_8_exits_2",
+    ),
+    Mutant(
+        'shelves about to expire say the app will then show them "as of" the week (#570)',
+        CHECK_POPULARITY,
+        '; after that the app shows its shelves "as of" the week.',
+        ".",
+        f"{CHECK_POPULARITY_TESTS}::test_less_than_two_days_left_fails_with_the_runbook",
     ),
     Mutant(
         "a passed validator result without an entry object is refused (exit 1), not an input error",

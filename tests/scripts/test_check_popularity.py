@@ -51,6 +51,7 @@ def test_less_than_two_days_left_fails_with_the_runbook(tmp_path: Path, capsys: 
     assert check(tmp_path, week("2026-12-03T04:17:00Z"), now=NOW + dt.timedelta(days=2)) == 1
     out = capsys.readouterr().out
     assert "popularity.json: week 2026-W48 expires at 2026-12-03T04:17:00Z (in 1 day)" in out
+    assert 'after that the app shows its shelves "as of" the week' in out
     assert "docs/runbooks/popularity.md" in out
 
 
@@ -74,6 +75,26 @@ def test_hours_are_shown_under_a_day(tmp_path: Path, capsys: pytest.CaptureFixtu
 def test_minutes_are_shown_under_an_hour(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert check(tmp_path, week("2026-11-30T03:24:00Z")) == 1
     assert "(in 1 minute)" in capsys.readouterr().out
+
+
+def test_the_defaults_check_this_repository_against_the_clock_in_utc(tmp_path: Path) -> None:
+    # nightly-compliance.sh runs the script with no arguments, so --repo and the clock come from the defaults.
+    document = json.loads((ROOT / cp.PATH).read_text(encoding="utf-8"))
+    expiry = dt.datetime.fromisoformat(document["valid_until"])
+    assert cp.main([], now=lambda: expiry - dt.timedelta(days=3)) == 0
+
+    # valid_until carries an offset, so the default clock must too, or the subtraction raises.
+    now = dt.datetime.now(dt.UTC)
+    assert cp.main(["--repo", str(checkout(tmp_path / "valid", week((now + dt.timedelta(days=10)).isoformat())))]) == 0
+    assert cp.main(["--repo", str(checkout(tmp_path / "expired", week((now - dt.timedelta(days=1)).isoformat())))]) == 1
+
+
+def test_a_file_that_is_not_utf_8_exits_2(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    data = tmp_path / "data" / "v1"
+    data.mkdir(parents=True)
+    (data / "popularity.json").write_bytes(b'{"week": "2026-W48\xff"}')
+    assert cp.main(["--repo", str(tmp_path)], now=lambda: NOW) == 2
+    assert "check_popularity: data/v1/popularity.json is malformed: not JSON" in capsys.readouterr().err
 
 
 def test_a_missing_file_exits_2(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
