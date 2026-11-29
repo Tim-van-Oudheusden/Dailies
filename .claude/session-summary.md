@@ -9,15 +9,16 @@ Format: date, issue/PR worked, outcome, open follow-ups, gotchas for next time.
 
 ## Latest session
 
-2026-11-28. #561 on `test/561-game-id-parity` (the catalog game-id pattern is restated in `dailies/core/web.py`
-`_GAME_ID` and nothing compared it with `catalog.schema.json`).
+2026-11-29. #570 on `ci/570-popularity-expiry` (nothing warned before the weekly popularity shelves expired and
+every app showed them "as of" their week).
 
-- **Outcome:** `tests/tooling/test_shared_values.py` has a "catalog game id pattern" row with two new extractor kinds:
-  `json_anchored_pattern` (the schema's `$defs/game/properties/id/pattern`, `^`/`$` stripped, failing if the anchors
-  go) and `compiled_pattern` (`web._GAME_ID.pattern`, failing if the name is gone or no longer a compiled regex).
-  `json_list` now walks the JSON through a shared `json_node`. The docs/testing.md "Tooling" row names the new row.
-- **Open follow-ups:** none from #561.
+- **Outcome:** `scripts/check_popularity.py` fails when `main`'s `data/v1/popularity.json` has less than 2 days left
+  before `valid_until`, or has passed it, and exits 2 on an unreadable or malformed file. `scripts/nightly-compliance.sh`
+  runs it as the row "Popularity shelves valid for 2+ days" (`POPULARITY_CHECK` replaces it in the tests), so the
+  `ci: nightly compliance` issue opens. `docs/testing.md` and `docs/runbooks/popularity.md` describe the row.
+- **Open follow-ups:** none from #570.
 - **Gotchas:**
-  - Mutation proof: widening `_GAME_ID` to `{1,63}`, renaming it, or dropping the schema anchors each fails only the new
-    row, naming the place.
-  - `_GAME_ID` stays private on purpose (hive decision in #561); the test reads it with `getattr`.
+  - The 2-day threshold relies on the nightly run (03:23 UTC) coming before the Monday popularity run (04:17 UTC): a
+    normal week then always shows at least 3 days left. Moving either cron changes that margin.
+  - `test_each_script_the_tests_replace_defaults_to_one_in_the_repository` lists every replaceable script; a new
+    nightly row with a stub has to be added there.
