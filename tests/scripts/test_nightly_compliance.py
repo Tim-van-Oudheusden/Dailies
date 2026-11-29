@@ -55,6 +55,18 @@ if "FAKE_PAGES_ERROR" in os.environ:
 sys.exit(int(os.environ.get("FAKE_PAGES_RC", "0")))
 """
 
+# Stands in for scripts/check_popularity.py: prints FAKE_POPULARITY_OUTPUT, and FAKE_POPULARITY_ERROR to stderr, exits
+# FAKE_POPULARITY_RC.
+POPULARITY_CHECK_STUB = """
+import os
+import sys
+
+print(os.environ.get("FAKE_POPULARITY_OUTPUT", "popularity.json: week 2026-W48 is valid until 2026-12-03T04:17:00Z"))
+if "FAKE_POPULARITY_ERROR" in os.environ:
+    print(os.environ["FAKE_POPULARITY_ERROR"], file=sys.stderr)
+sys.exit(int(os.environ.get("FAKE_POPULARITY_RC", "0")))
+"""
+
 HIGH_ALERT = {
     "state": "open",
     "html_url": "https://github.com/o/r/security/dependabot/1",
@@ -78,6 +90,8 @@ def run(
     checker_digest.write_text(CHECKER_DIGEST_STUB, encoding="utf-8")
     pages_check = tmp_path / "check_pages.py"
     pages_check.write_text(PAGES_CHECK_STUB, encoding="utf-8")
+    popularity_check = tmp_path / "check_popularity.py"
+    popularity_check.write_text(POPULARITY_CHECK_STUB, encoding="utf-8")
     alerts_file = tmp_path / "alerts.json"
     alerts_file.write_text(json.dumps(alerts), encoding="utf-8")
     environment = {
@@ -91,6 +105,7 @@ def run(
         "CHECK_LINKS": str(check_links),
         "CHECKER_DIGEST": str(checker_digest),
         "PAGES_CHECK": str(pages_check),
+        "POPULARITY_CHECK": str(popularity_check),
         "LINKS_ARGS": str(tmp_path / "links-args.txt"),
         **env,
     }
@@ -114,6 +129,7 @@ def test_all_checks_pass(tmp_path: Path) -> None:
     assert "| ACMM codebase level (L0+) | ✅ pass |" in result.stdout
     assert "| External data checker image is :latest | ✅ pass |" in result.stdout
     assert "| GitHub Pages serves this commit's data | ✅ pass |" in result.stdout
+    assert "| Popularity shelves valid for 2+ days | ✅ pass |" in result.stdout
     assert "## Failures" not in result.stdout
 
 
@@ -201,10 +217,33 @@ def test_an_unreadable_checkout_fails_the_pages_row(tmp_path: Path) -> None:
     assert error in result.stdout.split("### GitHub Pages data", 1)[1]
 
 
+def test_expiring_shelves_fail_with_the_expiry_and_the_runbook(tmp_path: Path) -> None:
+    expiring = (
+        "popularity.json: week 2026-W48 expires at 2026-12-03T04:17:00Z (in 1 day);"
+        ' after that the app shows its shelves "as of" the week.\n'
+        "No newer week has merged into main; see docs/runbooks/popularity.md."
+    )
+    result = run(tmp_path, [], FAKE_POPULARITY_RC="1", FAKE_POPULARITY_OUTPUT=expiring)
+    assert result.returncode == 1
+    assert "| Popularity shelves valid for 2+ days | ❌ fail |" in result.stdout
+    assert "### Popularity shelves" in result.stdout
+    assert "expires at 2026-12-03T04:17:00Z (in 1 day)" in result.stdout
+    # The other checks still run.
+    assert "| GitHub Pages serves this commit's data | ✅ pass |" in result.stdout
+
+
+def test_an_unreadable_popularity_file_fails_its_row(tmp_path: Path) -> None:
+    error = "check_popularity: could not read data/v1/popularity.json"
+    result = run(tmp_path, [], FAKE_POPULARITY_RC="2", FAKE_POPULARITY_OUTPUT="", FAKE_POPULARITY_ERROR=error)
+    assert result.returncode == 1
+    assert "| Popularity shelves valid for 2+ days | ❌ fail |" in result.stdout
+    assert error in result.stdout.split("### Popularity shelves", 1)[1]
+
+
 def test_each_script_the_tests_replace_defaults_to_one_in_the_repository() -> None:
     # run() replaces these scripts with stubs, so no other test reaches the default path the nightly run uses.
     defaults = dict(re.findall(r'"\$\{([A-Z_]+):-(scripts/[^}]+)\}"', SCRIPT.read_text(encoding="utf-8")))
-    assert sorted(defaults) == ["CHECKER_DIGEST", "CHECK_LINKS", "PAGES_CHECK"]
+    assert sorted(defaults) == ["CHECKER_DIGEST", "CHECK_LINKS", "PAGES_CHECK", "POPULARITY_CHECK"]
     for path in defaults.values():
         assert (ROOT / path).is_file(), path
 

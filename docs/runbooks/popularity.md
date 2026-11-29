@@ -12,6 +12,8 @@ itself once the required checks pass (#79); a failed check leaves it open for a 
   games as last week, many failed or unranked domains in its body.
 - The pull request stays open: a required check failed, or auto-merge was never turned on.
 - In the app, This Week's subtitle reads "Week 2026-W42 (as of 12 Oct)": the merged file is past its `valid_until`.
+- The `ci: nightly compliance` issue lists "Popularity shelves valid for 2+ days": no newer week has merged, and the
+  current one runs out within 2 days or already has.
 
 ## Why this app is different
 
@@ -134,4 +136,9 @@ Users need to do nothing: their apps fetch the merged file within 24 hours of be
   failed and unranked domains, so a broken week is visible in the merged pull request.
 - The [popularity-report metric](../metrics/README.md#popularity-report) tracks failed runs, stale weeks and edited
   pull requests over time.
-- Nothing alerts the maintainer: a missing Monday pull request is the signal to check.
+- Every night the [nightly compliance](../testing.md#nightly-compliance) row "Popularity shelves valid for 2+ days"
+  opens the `ci: nightly compliance` issue once `main`'s `popularity.json` has less than 2 days left before
+  `valid_until` (#570). A normal week always has at least 3 days left at that run, so after a missed Monday it fires on
+  the Wednesday run, about a day before the app shows "as of". Start with Diagnose step 1.
+- Not covered: nothing alerts on a missing Monday pull request itself, or on wrong shelves; before the Wednesday run, a
+  missing Monday pull request is the signal to check.
