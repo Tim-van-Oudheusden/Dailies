@@ -63,24 +63,29 @@
 
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/Tim-van-Oudheusden/Dailies/v0.3.2/data/screenshots/1.png</image>
+      <image>https://raw.githubusercontent.com/Tim-van-Oudheusden/Dailies/v0.3.3/data/screenshots/1.png</image>
       <caption>Your favorite daily games together in one place</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/Tim-van-Oudheusden/Dailies/v0.3.2/data/screenshots/2.png</image>
+      <image>https://raw.githubusercontent.com/Tim-van-Oudheusden/Dailies/v0.3.3/data/screenshots/2.png</image>
       <caption>The games that are popular this week</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/Tim-van-Oudheusden/Dailies/v0.3.2/data/screenshots/3.png</image>
+      <image>https://raw.githubusercontent.com/Tim-van-Oudheusden/Dailies/v0.3.3/data/screenshots/3.png</image>
       <caption>Playing a game in the built-in browser</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/Tim-van-Oudheusden/Dailies/v0.3.2/data/screenshots/4.png</image>
+      <image>https://raw.githubusercontent.com/Tim-van-Oudheusden/Dailies/v0.3.3/data/screenshots/4.png</image>
       <caption>Word games in the dark style</caption>
     </screenshot>
   </screenshots>
 
   <releases>
+    <release version="0.3.4" date="2026-11-30">
+      <description translate="no">
+        <p>When a game page fails to load or its page process ends, the log now names the site and the reason. The README's section on reporting a problem says how to capture it.</p>
+      </description>
+    </release>
     <release version="0.3.3" date="2026-11-18">
       <description translate="no">
         <p>Games whose site asks not to be shown inside Dailies, such as Mapcade, now always open in your browser.</p>

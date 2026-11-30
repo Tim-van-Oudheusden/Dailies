@@ -9,16 +9,13 @@ Format: date, issue/PR worked, outcome, open follow-ups, gotchas for next time.
 
 ## Latest session
 
-2026-11-29. #570 on `ci/570-popularity-expiry` (nothing warned before the weekly popularity shelves expired and
-every app showed them "as of" their week).
+2026-11-30. #576 on `chore/576-release-0.3.4` (cut 0.3.4 so the #557 log warnings the README describes ship, and so
+FlatPark's automatic re-pin runs for the first time). Also merged #575 and brought #567 up to date with `main`.
 
-- **Outcome:** `scripts/check_popularity.py` fails when `main`'s `data/v1/popularity.json` has less than 2 days left
-  before `valid_until`, or has passed it, and exits 2 on an unreadable or malformed file. `scripts/nightly-compliance.sh`
-  runs it as the row "Popularity shelves valid for 2+ days" (`POPULARITY_CHECK` replaces it in the tests), so the
-  `ci: nightly compliance` issue opens. `docs/testing.md` and `docs/runbooks/popularity.md` describe the row.
-- **Open follow-ups:** none from #570.
+- **Outcome:** `meson.build` and the metainfo say 0.3.4 (one release note for #557); the screenshot URLs moved to
+  v0.3.3. Release steps as for 0.3.3: this PR, then `build(flatpak): pin release manifest to 0.3.4` pinning this PR's
+  merge commit, then tag `v0.3.4` on the pin PR's merge commit, with nothing merged in between.
+- **Open follow-ups:** within a day of the tag, check that FlatPark shows 0.3.4
+  (`flatpak remote-info flatpark io.github.tim_van_oudheusden.Dailies`); if not, its re-pin failed.
 - **Gotchas:**
-  - The 2-day threshold relies on the nightly run (03:23 UTC) coming before the Monday popularity run (04:17 UTC): a
-    normal week then always shows at least 3 days left. Moving either cron changes that margin.
-  - `test_each_script_the_tests_replace_defaults_to_one_in_the_repository` lists every replaceable script; a new
-    nightly row with a stub has to be added there.
+  - #567's only conflict was this file; the merge kept `main`'s hand-off.
