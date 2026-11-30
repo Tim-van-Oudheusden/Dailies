@@ -118,6 +118,26 @@ flatpak override --user --no-talk-name=org.freedesktop.Flatpak io.github.tim_van
 For the Devel build, use `io.github.tim_van_oudheusden.Dailies.Devel` in both commands.
 [Custom browser command](CONTRIBUTING.md#custom-browser-command) in `CONTRIBUTING.md` has the details.
 
+## Reporting a problem
+
+When a game will not load, its page goes blank, or the library stops refreshing, the Dailies log usually says why. It
+goes to the terminal the app was started from, so quit Dailies, start it from a terminal and do what went wrong again:
+
+```sh
+flatpak run io.github.tim_van_oudheusden.Dailies
+```
+
+A warning about a game page names its site and the reason, such as a TLS or connection error or a web process that
+ended, but never the page's full address. To see every refresh decision as well, turn on debug logging:
+
+```sh
+flatpak run --env=G_MESSAGES_DEBUG=all io.github.tim_van_oudheusden.Dailies
+```
+
+For the Devel build, use `io.github.tim_van_oudheusden.Dailies.Devel`. Read the lines before you paste them into a
+[new issue](https://github.com/Tim-van-Oudheusden/Dailies/issues/new/choose): a custom command that fails to start is
+quoted as you entered it. A security vulnerability goes through [`SECURITY.md`](SECURITY.md) instead.
+
 ## Adding a game
 
 Use the [Add a game](https://github.com/Tim-van-Oudheusden/Dailies/issues/new?template=new-game.yml) issue form; you

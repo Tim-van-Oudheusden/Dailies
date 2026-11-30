@@ -9,19 +9,16 @@ Format: date, issue/PR worked, outcome, open follow-ups, gotchas for next time.
 
 ## Latest session
 
-2026-11-28. #563 on `fix/563-hive-ascii-signature` (Hive signs `-- hive: …` since 2026-11-20; `pr-source.jq` and the
-docs knew only the em-dash form, so the AI audit trail lost agent and model and counted contributor runs as Other).
+2026-11-29. #570 on `ci/570-popularity-expiry` (nothing warned before the weekly popularity shelves expired and
+every app showed them "as of" their week).
 
-- **Outcome:** `scripts/lib/pr-source.jq` `signature` also accepts a line starting `-- hive: `; the em-dash and
-  `— omp (Claude Code)` forms still count, so older PRs keep their attribution. Two ledger tests in
-  `tests/scripts/test_ai_audit_report.py` and a `hive-ascii` case in `tests/scripts/test_pr_metrics.py`.
-  `docs/metrics/README.md` and `docs/agent-tasks/README.md` name the current PR signature and the
-  `🐝 **Hive Agent**: <name>` issue footer. On the last 40 merged PRs, By source went from Hive 12 / Other 26 to
-  Hive 16 / Other 22.
-- **Open follow-ups:** none from #563.
+- **Outcome:** `scripts/check_popularity.py` fails when `main`'s `data/v1/popularity.json` has less than 2 days left
+  before `valid_until`, or has passed it, and exits 2 on an unreadable or malformed file. `scripts/nightly-compliance.sh`
+  runs it as the row "Popularity shelves valid for 2+ days" (`POPULARITY_CHECK` replaces it in the tests), so the
+  `ci: nightly compliance` issue opens. `docs/testing.md` and `docs/runbooks/popularity.md` describe the row.
+- **Open follow-ups:** none from #570.
 - **Gotchas:**
-  - `scripts/pr-metrics.sh` names a jq variable `$label`, which jq 1.6 rejects as a keyword; run its tests with jq
-    1.7 or later on `PATH`.
-  - The full suite needs the scripts' lock (`requests`) and `ruamel.yaml`:
-    `uv run --no-project --python 3.13 --with-requirements scripts/requirements.txt --with pytest --with ruamel.yaml
-    python -m pytest`.
+  - The 2-day threshold relies on the nightly run (03:23 UTC) coming before the Monday popularity run (04:17 UTC): a
+    normal week then always shows at least 3 days left. Moving either cron changes that margin.
+  - `test_each_script_the_tests_replace_defaults_to_one_in_the_repository` lists every replaceable script; a new
+    nightly row with a stub has to be added there.

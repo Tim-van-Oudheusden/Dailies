@@ -38,7 +38,14 @@
 #      does not serve fails whatever its age, once two retries of a transient
 #      failure (no answer, timeout, 429, 5xx) failed too (#462). PAGES_CHECK
 #      replaces the script; the tests use it.
-#   7. Catalog links, Sundays (UTC) only, or any day with --force-links or
+#   7. Popularity shelves: scripts/check_popularity.py fails when the
+#      checkout's data/v1/popularity.json has less than 2 days left before
+#      valid_until, or has passed it (#570). Past it, every app shows the
+#      shelves "as of" their week; on a normal week the nightly run sees at
+#      least 3 days left, so this fires about a day before users see it when
+#      a Monday popularity run was missed. POPULARITY_CHECK replaces the
+#      script; the tests use it.
+#   8. Catalog links, Sundays (UTC) only, or any day with --force-links or
 #      DAILIES_FORCE_LINKS=1: scripts/check_links.py checks every active
 #      entry of data/v1/games.json with the submission validator's rules. A
 #      broken link is a warning, not a failure (#302): its report goes to a
@@ -224,7 +231,16 @@ if [ "$pages_check" -ne 0 ]; then
 fi
 row "GitHub Pages serves this commit's data" "$pages_check"
 
-# 7. Catalog links, weekly: every active catalog entry, with the submission validator's rules.
+# 7. The weekly popularity shelves on main, against their valid_until.
+popularity_out="$(python3 -I "${POPULARITY_CHECK:-scripts/check_popularity.py}" 2>&1)"
+popularity_check=$?
+if [ "$popularity_check" -ne 0 ]; then
+  echo "$popularity_out" >&2
+  detail_block "Popularity shelves" "$popularity_out"
+fi
+row "Popularity shelves valid for 2+ days" "$popularity_check"
+
+# 8. Catalog links, weekly: every active catalog entry, with the submission validator's rules.
 if [ "$force_links" = 1 ] || [ "$(date -u +%u)" = 7 ]; then
   links_md="$(mktemp)"
   links_args=(--catalog data/v1/games.json --out "$links_md")

@@ -14,8 +14,9 @@ You need:
 - Flatpak with the Flathub remote, and `flatpak-builder` (your distribution's package, or `org.flatpak.Builder` from
   Flathub)
 - The GNOME 51 SDK and Platform from Flathub; the Devel manifest builds against them
-- Python ≥ 3.12 with `ruff`, `pytest`, `pytest-cov` and `check-jsonschema` (which brings `ruamel.yaml`, used by the
-  workflow tests), for the gates that run outside Flatpak
+- Python ≥ 3.12 with `ruff`, `pytest`, `pytest-cov` and the script dependencies in `scripts/requirements.txt`
+  (`check-jsonschema`, which brings `ruamel.yaml` for the workflow tests, `requests`, `tldextract` and `pillow`), for
+  the gates that run outside Flatpak
 - For a native Meson build: Meson ≥ 1.4, Ninja, GTK ≥ 4.24, libadwaita ≥ 1.10, PyGObject, `desktop-file-utils`,
   `appstream` and the GLib schema tools. `blueprint-compiler` comes from `subprojects/blueprint-compiler.wrap` (pinned
   to v0.22.2) when the system has none
@@ -23,8 +24,14 @@ You need:
 ```sh
 flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak install --user flathub org.gnome.Sdk//51 org.gnome.Platform//51
-python3 -m pip install --user ruff pytest pytest-cov check-jsonschema
+python3 -m venv .venv
+.venv/bin/pip install --require-hashes -r scripts/requirements.txt
+.venv/bin/pip install ruff pytest pytest-cov
 ```
+
+Activate the virtualenv (`. .venv/bin/activate`) before you run the [quality gates](#quality-gates). The tests in
+`tests/scripts` import the script dependencies, so `pytest` stops at collection without them. CI installs the same lock,
+and the "Install dev tools" step in `.github/workflows/ci.yml` pins the ruff, pytest and pytest-cov versions it runs.
 
 If your distribution does not ship the GNOME 51 libraries, skip the native build: the Flatpak gate runs the same Meson
 tests inside the SDK. Without Flatpak either (an agent in a container, say), `scripts/sandbox.sh` runs every gate except
