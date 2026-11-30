@@ -9,13 +9,14 @@ Format: date, issue/PR worked, outcome, open follow-ups, gotchas for next time.
 
 ## Latest session
 
-2026-11-30. #576 on `chore/576-release-0.3.4` (cut 0.3.4 so the #557 log warnings the README describes ship, and so
-FlatPark's automatic re-pin runs for the first time). Also merged #575 and brought #567 up to date with `main`.
+2026-11-30. #582 on `fix/582-sandbox-base-digest` (the agent sandbox no longer built: quay.io had dropped the pinned
+`gnome-build-meta:sdk-51` digest).
 
-- **Outcome:** `meson.build` and the metainfo say 0.3.4 (one release note for #557); the screenshot URLs moved to
-  v0.3.3. Release steps as for 0.3.3: this PR, then `build(flatpak): pin release manifest to 0.3.4` pinning this PR's
-  merge commit, then tag `v0.3.4` on the pin PR's merge commit, with nothing merged in between.
-- **Open follow-ups:** within a day of the tag, check that FlatPark shows 0.3.4
-  (`flatpak remote-info flatpark io.github.tim_van_oudheusden.Dailies`); if not, its re-pin failed.
+- **Outcome:** `Dockerfile.sandbox` pins `sha256:a18be142…` (sdk-51 since 2026-11-21); new nightly compliance row
+  "Agent sandbox base image on quay.io" (`scripts/check_sandbox_base.py`) fails once quay.io answers 404 for the pin
+  and prints the tag's current digest.
+- **Open follow-ups:** expect the row to fail within a few weeks: the tag moved to a new digest 7 times from 10-25 to
+  11-21, and the 11-21 predecessor (`dc388c84…`) was already 404 on 11-30. Re-pin by hand from the report each time.
 - **Gotchas:**
-  - #567's only conflict was this file; the merge kept `main`'s hand-off.
+  - No podman or skopeo on the agent host; quay.io answers an anonymous `HEAD /v2/<repo>/manifests/<ref>` with no
+    token, and its tag history is at `quay.io/api/v1/repository/<repo>/tag/?specificTag=<tag>&onlyActiveTags=false`.
