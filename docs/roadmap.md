@@ -4,7 +4,7 @@ Where Dailies goes after the MVP. The original plan, M0 to M5, is §16 of the
 [MVP-first proposal](proposals/mvp-first.md#16-roadmap), tracked by #1; it stays there as the record. This page picks
 up from it: where the project stands, the next milestone, where effort goes when nothing on that milestone is ready,
 and what is deliberately left off. Every number below comes from `main`, the GitHub releases or the issues named next
-to it, as of 2026-11-17; the M4 state is as of 2026-11-20.
+to it, as of 2026-11-17; the M4 state is as of 2026-11-20 and the v0.3.3 baseline row as of 2026-11-30.
 
 ## Where things stand
 
@@ -28,6 +28,7 @@ each new release by itself, so a release needs no step for it.
 | --- | --- |
 | Stars / forks | 0 / 0 |
 | Release downloads (both bundles plus the FlatPark payload) | v0.3.0: 4, v0.3.1: 8, v0.3.2: 4 |
+| v0.3.3 downloads before the announcement (2026-11-30), the release FlatPark pinned at launch | FlatPark payload: 34, x86_64 bundle: 3, aarch64 bundle: 1 |
 | Catalog | 117 games, all `active` |
 | Games added after 2026-10-16 | 1: Mapcade (#469, 2026-11-15), submitted through the form by an outside contributor |
 | Candidate backlog (`scripts/catalog_candidates.py`, #313) | about 650 games The Dles has and the catalog lacks (October 2026); none added from it yet |
@@ -43,7 +44,7 @@ are being played now.
 
 | Track | Work | Who |
 | --- | --- | --- |
-| Launch | Dailies is on FlatPark (#206). Next, the launch checklist in #259: the website's Dailies page, the repository homepage, the announcement | Owner posts; an agent drafts the website and announcement text |
+| Launch | Dailies is on FlatPark (#206), and the repository homepage points at its FlatPark page. Next, the launch checklist in #259: the website's Dailies page, the announcement | Owner posts; an agent drafts the website and announcement text |
 | Catalog | Each month, run `scripts/catalog_candidates.py` with `--since` the previous run's day ([Growing the catalog](runbooks/catalog-link.md#growing-the-catalog)), pick the games that meet the [submission rules](data-format.md#submission-rules), and file each through the **Add a game** form, with a description and tags written fresh. Stage A and B and the maintainer's `approved` label stay as they are | Run and file: an agent or the owner. Approve and merge: the maintainer |
 | Releases | Cut a patch release once user-visible fixes are waiting on `main` that no release carries, following the contributing guide's "Releasing" section. A catalog change needs no release: the app picks it up from Pages | Owner tags |
 
