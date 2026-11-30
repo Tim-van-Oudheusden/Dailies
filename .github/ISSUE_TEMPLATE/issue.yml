@@ -64,7 +64,10 @@ body:
     id: description
     attributes:
       label: Description
-      description: What is the problem, or what should be done?
+      description: >-
+        What is the problem, or what should be done? For a bug, the app log usually says why:
+        [Reporting a problem](https://github.com/Tim-van-Oudheusden/Dailies#reporting-a-problem)
+        in the README says how to capture it.
       placeholder: |
         - What's wrong or what's needed
         - Why it matters
