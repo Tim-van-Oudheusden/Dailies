@@ -45,7 +45,13 @@
 #      least 3 days left, so this fires about a day before users see it when
 #      a Monday popularity run was missed. POPULARITY_CHECK replaces the
 #      script; the tests use it.
-#   8. Catalog links, Sundays (UTC) only, or any day with --force-links or
+#   8. Agent sandbox base image: scripts/check_sandbox_base.py asks quay.io
+#      whether it still serves the gnome-build-meta digest Dockerfile.sandbox
+#      pins. quay.io drops a digest some days after the tag moves on, and
+#      the sandbox then cannot build (#582); the row fails that night and
+#      prints the tag's current digest to pin. SANDBOX_BASE_CHECK replaces
+#      the script; the tests use it.
+#   9. Catalog links, Sundays (UTC) only, or any day with --force-links or
 #      DAILIES_FORCE_LINKS=1: scripts/check_links.py checks every active
 #      entry of data/v1/games.json with the submission validator's rules. A
 #      broken link is a warning, not a failure (#302): its report goes to a
@@ -240,7 +246,16 @@ if [ "$popularity_check" -ne 0 ]; then
 fi
 row "Popularity shelves valid for 2+ days" "$popularity_check"
 
-# 8. Catalog links, weekly: every active catalog entry, with the submission validator's rules.
+# 8. The gnome-build-meta digest Dockerfile.sandbox builds from, on quay.io.
+sandbox_out="$(python3 -I "${SANDBOX_BASE_CHECK:-scripts/check_sandbox_base.py}" 2>&1)"
+sandbox_check=$?
+if [ "$sandbox_check" -ne 0 ]; then
+  echo "$sandbox_out" >&2
+  detail_block "Agent sandbox base image" "$sandbox_out"
+fi
+row "Agent sandbox base image on quay.io" "$sandbox_check"
+
+# 9. Catalog links, weekly: every active catalog entry, with the submission validator's rules.
 if [ "$force_links" = 1 ] || [ "$(date -u +%u)" = 7 ]; then
   links_md="$(mktemp)"
   links_args=(--catalog data/v1/games.json --out "$links_md")

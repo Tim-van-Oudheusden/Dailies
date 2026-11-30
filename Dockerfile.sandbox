@@ -11,10 +11,12 @@
 # Base: GNOME's OCI mirror of the org.gnome.Sdk//51 Flatpak runtime, built by gnome-build-meta. Its /usr is the SDK
 # flatpak-builder builds the Devel manifest in, so GTK, libadwaita, WebKitGTK, Python with PyGObject, Meson,
 # blueprint-compiler, gettext and the desktop/AppStream/schema validators match CI's Flatpak job. It has no package
-# manager: everything added below is a pinned download. To bump it, read the tag's digest with
+# manager: everything added below is a pinned download. quay.io drops a digest some days after the tag moves on, and
+# the build then fails with "manifest unknown" (#582); the nightly compliance row "Agent sandbox base image on quay.io"
+# (scripts/check_sandbox_base.py) fails that night and prints the digest to pin. To bump it, read the tag's digest with
 # `skopeo inspect docker://quay.io/gnome_infrastructure/gnome-build-meta:sdk-51 | jq -r .Digest` and update the date.
-# sdk-51 as of 2026-10-18.
-FROM quay.io/gnome_infrastructure/gnome-build-meta:sdk-51@sha256:db1bb10c4146b6062d64ac6664af0978a8d855757849592806cbb76a67a742d7
+# sdk-51 as of 2026-11-30.
+FROM quay.io/gnome_infrastructure/gnome-build-meta:sdk-51@sha256:a18be142b6282bec76c34ebc1f8d91b9ea5cec34259def11dfd2508256233f1e
 
 # The versions .github/workflows/ci.yml installs (Build, lint, test and Static checks); bump them together.
 ARG RUFF_VERSION=0.17.1

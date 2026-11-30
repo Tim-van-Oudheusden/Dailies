@@ -67,6 +67,18 @@ if "FAKE_POPULARITY_ERROR" in os.environ:
 sys.exit(int(os.environ.get("FAKE_POPULARITY_RC", "0")))
 """
 
+# Stands in for scripts/check_sandbox_base.py: prints FAKE_SANDBOX_OUTPUT, and FAKE_SANDBOX_ERROR to stderr, exits
+# FAKE_SANDBOX_RC.
+SANDBOX_BASE_CHECK_STUB = """
+import os
+import sys
+
+print(os.environ.get("FAKE_SANDBOX_OUTPUT", "Dockerfile.sandbox: quay.io serves the pinned gnome-build-meta:sdk-51"))
+if "FAKE_SANDBOX_ERROR" in os.environ:
+    print(os.environ["FAKE_SANDBOX_ERROR"], file=sys.stderr)
+sys.exit(int(os.environ.get("FAKE_SANDBOX_RC", "0")))
+"""
+
 HIGH_ALERT = {
     "state": "open",
     "html_url": "https://github.com/o/r/security/dependabot/1",
@@ -92,6 +104,8 @@ def run(
     pages_check.write_text(PAGES_CHECK_STUB, encoding="utf-8")
     popularity_check = tmp_path / "check_popularity.py"
     popularity_check.write_text(POPULARITY_CHECK_STUB, encoding="utf-8")
+    sandbox_base_check = tmp_path / "check_sandbox_base.py"
+    sandbox_base_check.write_text(SANDBOX_BASE_CHECK_STUB, encoding="utf-8")
     alerts_file = tmp_path / "alerts.json"
     alerts_file.write_text(json.dumps(alerts), encoding="utf-8")
     environment = {
@@ -106,6 +120,7 @@ def run(
         "CHECKER_DIGEST": str(checker_digest),
         "PAGES_CHECK": str(pages_check),
         "POPULARITY_CHECK": str(popularity_check),
+        "SANDBOX_BASE_CHECK": str(sandbox_base_check),
         "LINKS_ARGS": str(tmp_path / "links-args.txt"),
         **env,
     }
@@ -130,6 +145,7 @@ def test_all_checks_pass(tmp_path: Path) -> None:
     assert "| External data checker image is :latest | ✅ pass |" in result.stdout
     assert "| GitHub Pages serves this commit's data | ✅ pass |" in result.stdout
     assert "| Popularity shelves valid for 2+ days | ✅ pass |" in result.stdout
+    assert "| Agent sandbox base image on quay.io | ✅ pass |" in result.stdout
     assert "## Failures" not in result.stdout
 
 
@@ -240,10 +256,39 @@ def test_an_unreadable_popularity_file_fails_its_row(tmp_path: Path) -> None:
     assert error in result.stdout.split("### Popularity shelves", 1)[1]
 
 
+def test_a_dropped_sandbox_base_digest_fails_with_the_digest_to_pin(tmp_path: Path) -> None:
+    gone = (
+        "Dockerfile.sandbox: quay.io no longer serves the pinned gnome-build-meta:sdk-51@sha256:aa,"
+        " so the sandbox cannot build.\n"
+        "FROM quay.io/gnome_infrastructure/gnome-build-meta:sdk-51@sha256:bb"
+    )
+    result = run(tmp_path, [], FAKE_SANDBOX_RC="1", FAKE_SANDBOX_OUTPUT=gone)
+    assert result.returncode == 1
+    assert "| Agent sandbox base image on quay.io | ❌ fail |" in result.stdout
+    assert "### Agent sandbox base image" in result.stdout
+    assert "gnome-build-meta:sdk-51@sha256:bb" in result.stdout
+    # The other checks still run.
+    assert "| Popularity shelves valid for 2+ days | ✅ pass |" in result.stdout
+
+
+def test_an_unreachable_quay_fails_the_sandbox_base_row(tmp_path: Path) -> None:
+    error = "check_sandbox_base: could not read quay.io: timed out"
+    result = run(tmp_path, [], FAKE_SANDBOX_RC="2", FAKE_SANDBOX_OUTPUT="", FAKE_SANDBOX_ERROR=error)
+    assert result.returncode == 1
+    assert "| Agent sandbox base image on quay.io | ❌ fail |" in result.stdout
+    assert error in result.stdout.split("### Agent sandbox base image", 1)[1]
+
+
 def test_each_script_the_tests_replace_defaults_to_one_in_the_repository() -> None:
     # run() replaces these scripts with stubs, so no other test reaches the default path the nightly run uses.
     defaults = dict(re.findall(r'"\$\{([A-Z_]+):-(scripts/[^}]+)\}"', SCRIPT.read_text(encoding="utf-8")))
-    assert sorted(defaults) == ["CHECKER_DIGEST", "CHECK_LINKS", "PAGES_CHECK", "POPULARITY_CHECK"]
+    assert sorted(defaults) == [
+        "CHECKER_DIGEST",
+        "CHECK_LINKS",
+        "PAGES_CHECK",
+        "POPULARITY_CHECK",
+        "SANDBOX_BASE_CHECK",
+    ]
     for path in defaults.values():
         assert (ROOT / path).is_file(), path
 

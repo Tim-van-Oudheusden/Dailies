@@ -548,8 +548,11 @@ the maintainer and has not been done yet; until then, send translations as ordin
   pull request that puts it after `@sha256:` in both workflows and updates the `# gnome-51 as of <date>` comments. Both
   workflows use the same digest; the index covers x86_64 and aarch64, which `release.yml` builds on.
 - `quay.io/gnome_infrastructure/gnome-build-meta:sdk-51` (GNOME's OCI mirror of `org.gnome.Sdk//51`) in
-  `Dockerfile.sandbox`. Nothing runs it in CI, so nothing tracks it; bump it when the runtime branch changes, together
-  with the `gnome-51` build image above. Read the tag's digest with
+  `Dockerfile.sandbox`. Nothing builds it in CI. GNOME pushes the tag every week or two, and quay.io drops the digest it
+  moved away from some days later, after which the sandbox no longer builds ("manifest unknown", #582): the nightly
+  compliance row "Agent sandbox base image on quay.io" (`scripts/check_sandbox_base.py`) then fails and prints the
+  tag's current digest. Bump it then, and when the runtime branch changes, together with the `gnome-51` build image
+  above. Read the tag's digest with
   `skopeo inspect docker://quay.io/gnome_infrastructure/gnome-build-meta:sdk-51 | jq -r .Digest`, put it after
   `@sha256:` and update the `sdk-51 as of <date>` comment. Its `ARG` tool versions copy `ci.yml`'s; bump them when
   `ci.yml` bumps its own.
