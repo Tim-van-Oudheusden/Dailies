@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-18T23:38:25Z",
+  "generated_at": "2026-12-01T21:15:30Z",
   "games": [
     {
       "id": "absurdle",
@@ -3203,6 +3203,33 @@
           "date": "2026-10-15",
           "event": "added",
           "note": "seed"
+        }
+      ]
+    },
+    {
+      "id": "warmer-warmer",
+      "name": "Warmer Warmer",
+      "url": "https://warmerwarmer.com/",
+      "category": "words",
+      "difficulty": "medium",
+      "description": "Guess the secret word of the day by meaning; a temperature from cold to hot shows how close each word is, with unlimited tries.",
+      "tags": [
+        "semantic",
+        "word-meaning",
+        "semantle-like"
+      ],
+      "language": "en",
+      "added": "2026-12-01",
+      "status": "active",
+      "domain": "warmerwarmer.com",
+      "icon": "icons/warmer-warmer.png",
+      "icon_source": "site",
+      "source_issue": 590,
+      "history": [
+        {
+          "date": "2026-12-01",
+          "event": "added",
+          "note": "issue #590"
         }
       ]
     },
