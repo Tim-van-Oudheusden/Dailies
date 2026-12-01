@@ -82,6 +82,17 @@ def test_the_tag_comes_from_the_from_line(tmp_path: Path, capsys: pytest.Capture
     assert f"gnome-build-meta:sdk-52@{CURRENT}" in capsys.readouterr().out
 
 
+def test_the_tags_digest_is_read_with_the_oci_types_accepted(tmp_path: Path) -> None:
+    # Asked without them, quay.io answers a HEAD of the tag with a converted schema-1 manifest and its digest
+    # (sdk-51 on 2026-12-01: sha256:e721d788… instead of the image's sha256:a18be142…), which the report would then
+    # offer as the pin.
+    quay = FakeQuay({"sdk-51": (200, CURRENT)})
+    assert check(tmp_path, quay) == 1
+    url, headers = quay.requests[1]
+    assert url == MANIFESTS + "sdk-51"
+    assert "application/vnd.oci.image.manifest.v1+json" in headers["Accept"]
+
+
 def test_a_dropped_pin_still_fails_when_the_tag_cannot_be_read(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

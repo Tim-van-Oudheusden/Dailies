@@ -98,6 +98,8 @@ CATALOG_GUARD = "scripts/catalog_guard.py"
 CATALOG_GUARD_TESTS = "tests/scripts/test_catalog_guard.py"
 ACMM_SELF_CHECK = "scripts/acmm-self-check.py"
 ACMM_SELF_CHECK_TESTS = "tests/scripts/test_acmm_self_check.py"
+CHECK_SANDBOX_BASE = "scripts/check_sandbox_base.py"
+CHECK_SANDBOX_BASE_TESTS = "tests/scripts/test_check_sandbox_base.py"
 
 MUTANTS = [
     Mutant(
@@ -1696,6 +1698,41 @@ MUTANTS = [
         '4: "Security-Aware",',
         '4: "Security-aware",',
         f"{ACMM_SELF_CHECK_TESTS}::test_the_level_names_match_the_research_report",
+    ),
+    Mutant(
+        'a plain "-- " sign-off line is not a Hive signature (#586)',
+        PR_SOURCE,
+        'startswith("-- hive: ")',
+        'startswith("-- ")',
+        f"{PR_METRICS_TESTS}::test_a_line_that_only_looks_like_a_signature_is_not_one",
+    ),
+    Mutant(
+        "an em-dash attribution line is not a Hive signature (#586)",
+        PR_SOURCE,
+        'startswith("— hive: ")',
+        'startswith("— ")',
+        f"{PR_METRICS_TESTS}::test_a_line_that_only_looks_like_a_signature_is_not_one",
+    ),
+    Mutant(
+        "a quoted ASCII Hive signature is not the pull request's own (#586)",
+        PR_SOURCE,
+        'startswith("-- hive: ")',
+        'test("-- hive: ")',
+        f"{PR_METRICS_TESTS}::test_a_line_that_only_looks_like_a_signature_is_not_one",
+    ),
+    Mutant(
+        "a quoted em-dash Hive signature is not the pull request's own (#586)",
+        PR_SOURCE,
+        'startswith("— hive: ")',
+        'test("— hive: ")',
+        f"{PR_METRICS_TESTS}::test_a_line_that_only_looks_like_a_signature_is_not_one",
+    ),
+    Mutant(
+        "the tag's digest is read as the OCI manifest, not quay.io's schema-1 conversion (#586)",
+        CHECK_SANDBOX_BASE,
+        'status, headers = head(url, {"Accept": ACCEPT})',
+        "status, headers = head(url, {})",
+        f"{CHECK_SANDBOX_BASE_TESTS}::test_the_tags_digest_is_read_with_the_oci_types_accepted",
     ),
 ]
 

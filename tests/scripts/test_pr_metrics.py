@@ -108,6 +108,25 @@ def test_a_signed_body_is_an_agent_on_any_branch_and_under_any_author(signature:
     assert "| Other | 0 | 0 | 0 | n/a |" in result.stdout
 
 
+@pytest.mark.parametrize(
+    "line",
+    [
+        pytest.param("-- Tim", id="ascii-sign-off"),
+        pytest.param("— Tim", id="em-dash-attribution"),
+        pytest.param("> -- hive: agent=quality backend=claude model=claude-opus-5-5", id="quoted-hive-ascii"),
+        pytest.param("> — hive: agent=quality backend=claude model=claude-opus-5-5", id="quoted-hive"),
+    ],
+)
+def test_a_line_that_only_looks_like_a_signature_is_not_one(line: str) -> None:
+    # A maintainer's own sign-off starts with the same dashes, and a quoted signature belongs to another pull request.
+    prs = [pr(1, "test/1-x", "tim", merged=True, body=f"Fixes #1\n\n{line}")]
+
+    result = metrics(json.dumps(prs), "--since", "2026-09-17", "--days", "7")
+
+    assert "| Agent | 0 | 0 | 0 | n/a |" in result.stdout
+    assert "| Other | 1 | 1 | 0 | 100% |" in result.stdout
+
+
 def test_a_body_without_a_signature_leaves_the_split_to_the_branch_and_author() -> None:
     prs = [pr(1, "feat/1-x", "tim", merged=True, body="Fixes #1"), pr(2, "feat/2-y", "tim", merged=True, body=None)]
 
