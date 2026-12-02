@@ -150,10 +150,10 @@ MUTANTS = [
         f"{NIGHTLY_COMPLIANCE_TESTS}::test_a_links_check_error_with_a_report_puts_the_report_under_failures",
     ),
     Mutant(
-        "the Pages row captures why check_pages.py could not run, which it writes to stderr (#435)",
+        "a check script row captures why the script could not run, which it writes to stderr (#435)",
         NIGHTLY_COMPLIANCE,
-        'scripts/check_pages.py}" 2>&1)"',
-        'scripts/check_pages.py}")"',
+        'python3 -I "$3" 2>&1)"',
+        'python3 -I "$3")"',
         f"{NIGHTLY_COMPLIANCE_TESTS}::test_an_unreadable_checkout_fails_the_pages_row",
     ),
     Mutant(
