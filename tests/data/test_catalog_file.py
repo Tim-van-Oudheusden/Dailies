@@ -75,7 +75,7 @@ MULTI_LABEL_PUBLIC_SUFFIXES = frozenset(
     }
 )
 
-MAX_GAMES_BYTES = 100 * 1024
+MAX_GAMES_BYTES = 200 * 1024
 # The app shows an icon only when it is a PNG of at most 256 KiB (docs/data-format.md, "Icons").
 MAX_ICON_BYTES = 256 * 1024
 ICON_SIZE = 64

@@ -346,7 +346,7 @@ entry loses its `icon`, the app deletes its copy at the next catalog update and 
 | `games.json` | No entry uses a known dead or hijacked domain |
 | `games.json` | `history`, when present, starts with an `added` event dated `added` |
 | `games.json` | Every category has at least one active game |
-| `games.json` | The file is under 100 KB, 2-space indented, UTF-8 without escaping, with a final newline |
+| `games.json` | The file is under 200 KB, 2-space indented, UTF-8 without escaping, with a final newline |
 | `icons/` | Every PNG is the `icon` of exactly one entry; every `icon` is `icons/<id>.png` and exists |
 | `icons/` | An entry has `icon` exactly when its `icon_source` is `site`, `google`, `duckduckgo` or `manual` |
 | `icons/` | Every icon is a 64×64 PNG of at most 256 KiB |
