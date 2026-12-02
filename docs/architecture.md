@@ -413,8 +413,9 @@ requirements module to keep current and a smaller supply chain. Tools only CI ne
 live in `scripts/requirements.txt`, pinned with hashes; the app itself does a structural check instead of full JSON
 Schema validation.
 
-**Decision:** one JSON catalog file, not one YAML file per game. Why: at a few hundred entries a single
-`games.json` stays under 100 KB, which is one HTTP round trip and one ETag; per-game files would add a second format and
+**Decision:** one JSON catalog file, not one YAML file per game. Why: an entry takes about 700 bytes, so a few hundred
+entries make a single `games.json` of under 200 KB (`tests/data/test_catalog_file.py` enforces the limit), which is one
+HTTP round trip and one ETag; per-game files would add a second format and
 a build step that concatenates them, for nothing a solo maintainer needs. Per-entry history lives inside the entry
 (`history[]`) instead.
 
