@@ -25,8 +25,8 @@ clone of any game, and not affiliated with any game's publisher.
   and dark style, keyboard and screen reader support.
 - **The publisher's game, as published.** Dailies links to games and shows their pages unchanged: no injected scripts,
   no ad blocking, no disguised user agent, and the real address always visible.
-- **Private.** No account, no telemetry. Nothing leaves the computer except the catalog download and the games the user
-  opens.
+- **Private.** No account, no telemetry. Nothing leaves the computer except the downloads of the game list, this
+  week's shelves and the games' icons, all from GitHub, and the games the user opens.
 - **Works offline.** The catalog ships with the app; an update is a bonus, never a requirement.
 
 ## 5. Voice
