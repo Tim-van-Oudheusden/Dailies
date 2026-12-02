@@ -123,6 +123,19 @@ detail_block() {
   details+="### $1"$'\n\n''```text'$'\n'"$2"$'\n''```'$'\n\n'
 }
 
+# Runs the check script $3 with python3 -I and adds row $1. A failing script's output, stderr included (the scripts
+# write why they exit 2 there, #435), goes to the job log and under Failures as block $2.
+script_row() {
+  local out check
+  out="$(python3 -I "$3" 2>&1)"
+  check=$?
+  if [ "$check" -ne 0 ]; then
+    echo "$out" >&2
+    detail_block "$2" "$out"
+  fi
+  row "$1" "$check"
+}
+
 # Prints the open Dependabot alerts as one JSON array on stdout.
 read_alerts() {
   if [ -n "${ALERTS_JSON:-}" ]; then
@@ -220,40 +233,20 @@ fi
 row "ACMM codebase level (L${acmm_min_level}+)" "$acmm_check"
 
 # 5. The flatpak-external-data-checker image digest against the image's current :latest.
-digest_out="$(python3 -I "${CHECKER_DIGEST:-scripts/check_checker_digest.py}" 2>&1)"
-digest_check=$?
-if [ "$digest_check" -ne 0 ]; then
-  echo "$digest_out" >&2
-  detail_block "flatpak-external-data-checker image digest" "$digest_out"
-fi
-row "External data checker image is :latest" "$digest_check"
+script_row "External data checker image is :latest" "flatpak-external-data-checker image digest" \
+  "${CHECKER_DIGEST:-scripts/check_checker_digest.py}"
 
 # 6. What GitHub Pages serves to the apps against this checkout's data/v1.
-pages_out="$(python3 -I "${PAGES_CHECK:-scripts/check_pages.py}" 2>&1)"
-pages_check=$?
-if [ "$pages_check" -ne 0 ]; then
-  echo "$pages_out" >&2
-  detail_block "GitHub Pages data" "$pages_out"
-fi
-row "GitHub Pages serves this commit's data" "$pages_check"
+script_row "GitHub Pages serves this commit's data" "GitHub Pages data" \
+  "${PAGES_CHECK:-scripts/check_pages.py}"
 
 # 7. The weekly popularity shelves on main, against their valid_until.
-popularity_out="$(python3 -I "${POPULARITY_CHECK:-scripts/check_popularity.py}" 2>&1)"
-popularity_check=$?
-if [ "$popularity_check" -ne 0 ]; then
-  echo "$popularity_out" >&2
-  detail_block "Popularity shelves" "$popularity_out"
-fi
-row "Popularity shelves valid for 2+ days" "$popularity_check"
+script_row "Popularity shelves valid for 2+ days" "Popularity shelves" \
+  "${POPULARITY_CHECK:-scripts/check_popularity.py}"
 
 # 8. The gnome-build-meta digest Dockerfile.sandbox builds from, on quay.io.
-sandbox_out="$(python3 -I "${SANDBOX_BASE_CHECK:-scripts/check_sandbox_base.py}" 2>&1)"
-sandbox_check=$?
-if [ "$sandbox_check" -ne 0 ]; then
-  echo "$sandbox_out" >&2
-  detail_block "Agent sandbox base image" "$sandbox_out"
-fi
-row "Agent sandbox base image on quay.io" "$sandbox_check"
+script_row "Agent sandbox base image on quay.io" "Agent sandbox base image" \
+  "${SANDBOX_BASE_CHECK:-scripts/check_sandbox_base.py}"
 
 # 9. Catalog links, weekly: every active catalog entry, with the submission validator's rules.
 if [ "$force_links" = 1 ] || [ "$(date -u +%u)" = 7 ]; then
