@@ -9,14 +9,10 @@ Format: date, issue/PR worked, outcome, open follow-ups, gotchas for next time.
 
 ## Latest session
 
-2026-11-30. #582 on `fix/582-sandbox-base-digest` (the agent sandbox no longer built: quay.io had dropped the pinned
-`gnome-build-meta:sdk-51` digest).
+2026-12-03. #600 on `ci/600-sandbox-digest` (nightly compliance: quay.io no longer served the pinned
+`gnome-build-meta:sdk-51` digest `a18be142…`).
 
-- **Outcome:** `Dockerfile.sandbox` pins `sha256:a18be142…` (sdk-51 since 2026-11-21); new nightly compliance row
-  "Agent sandbox base image on quay.io" (`scripts/check_sandbox_base.py`) fails once quay.io answers 404 for the pin
-  and prints the tag's current digest.
-- **Open follow-ups:** expect the row to fail within a few weeks: the tag moved to a new digest 7 times from 10-25 to
-  11-21, and the 11-21 predecessor (`dc388c84…`) was already 404 on 11-30. Re-pin by hand from the report each time.
-- **Gotchas:**
-  - No podman or skopeo on the agent host; quay.io answers an anonymous `HEAD /v2/<repo>/manifests/<ref>` with no
-    token, and its tag history is at `quay.io/api/v1/repository/<repo>/tag/?specificTag=<tag>&onlyActiveTags=false`.
+- **Outcome:** `Dockerfile.sandbox` re-pinned to `sha256:8618cd74…` (sdk-51 as of 2026-12-03), verified against the
+  quay.io tag API.
+- **Open follow-ups:** expect the row to fail again within days to weeks; re-pin by hand from the report each time.
+
