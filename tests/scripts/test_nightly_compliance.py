@@ -279,6 +279,17 @@ def test_an_unreachable_quay_fails_the_sandbox_base_row(tmp_path: Path) -> None:
     assert error in result.stdout.split("### Agent sandbox base image", 1)[1]
 
 
+def test_a_failing_check_script_writes_its_output_to_the_job_log(tmp_path: Path) -> None:
+    # The workflow sends stdout to the report file, so stderr is all the job log shows of why a row failed. The four
+    # check-script rows share one helper, so the sandbox row stands for them all.
+    output = "Dockerfile.sandbox: quay.io no longer serves the pinned gnome-build-meta:sdk-51@sha256:aa"
+    error = "check_sandbox_base: could not read quay.io: timed out"
+    result = run(tmp_path, [], FAKE_SANDBOX_RC="2", FAKE_SANDBOX_OUTPUT=output, FAKE_SANDBOX_ERROR=error)
+    assert result.returncode == 1
+    assert output in result.stderr
+    assert error in result.stderr
+
+
 def test_each_script_the_tests_replace_defaults_to_one_in_the_repository() -> None:
     # run() replaces these scripts with stubs, so no other test reaches the default path the nightly run uses.
     defaults = dict(re.findall(r'"\$\{([A-Z_]+):-(scripts/[^}]+)\}"', SCRIPT.read_text(encoding="utf-8")))

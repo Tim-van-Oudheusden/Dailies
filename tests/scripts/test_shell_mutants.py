@@ -159,6 +159,13 @@ MUTANTS = [
         f"{NIGHTLY_COMPLIANCE_TESTS}::test_an_unreadable_checkout_fails_the_pages_row",
     ),
     Mutant(
+        "a failing check script's output goes to the job log, which shows only stderr (#597)",
+        NIGHTLY_COMPLIANCE,
+        '    echo "$out" >&2\n',
+        "",
+        f"{NIGHTLY_COMPLIANCE_TESTS}::test_a_failing_check_script_writes_its_output_to_the_job_log",
+    ),
+    Mutant(
         "the Pages row runs scripts/check_pages.py when the tests do not replace it (#435)",
         NIGHTLY_COMPLIANCE,
         "${PAGES_CHECK:-scripts/check_pages.py}",
