@@ -322,7 +322,7 @@ flowchart TD
     B --> PR1["PR: data(games): add a game<br/>Closes the issue"]
   end
   subgraph weekly["Weekly popularity"]
-    CRON["Monday 04:17 UTC<br/>popularity.yml"] --> COLLECT["Collect Tranco ranks"]
+    CRON["Monday 04:17 UTC<br/>popularity.yml"] --> COLLECT["Collect Tranco ranks<br/>and Wikipedia pageviews"]
     COLLECT --> COMPUTE["Compute shelves<br/>deterministic Python"]
     COMPUTE -.->|"schedule or narrate: true"| REPORT["Claude writes<br/>docs/popularity/WEEK.md<br/>report_guard.py checks"]
     COMPUTE --> PR2["PR: data(popularity): week WEEK"]

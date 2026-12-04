@@ -42,7 +42,8 @@ A GNOME app that lists daily guessing games ("-dles") such as Wordle, Connection
 - **One window for every daily game.** More than a hundred games, sorted into ten categories from words and logic to
   music, movies and geography. Search with Ctrl+F.
 - **This week's shelves.** Popular and Trending show which games are popular right now and which are on the rise,
-  computed every Monday from the [Tranco](https://tranco-list.eu) rank of each game's site.
+  computed every Monday from the [Tranco](https://tranco-list.eu) rank of each game's site; a game with an English
+  Wikipedia article can rank higher when the article is read often.
 - **Favorites.** Star the games you play every day (or press Ctrl+D) to keep them together at the top of the sidebar.
 - **A built-in browser that remembers you.** Games open in a WebKitGTK page that keeps logins and streaks between
   sessions, or in your default browser, or through a command of your choice. A game whose site asks not to be
@@ -215,7 +216,7 @@ flowchart TD
     B --> PR1["PR: data(games): add a game<br/>Closes the issue"]
   end
   subgraph weekly["Weekly popularity"]
-    CRON["Monday 04:17 UTC<br/>popularity.yml"] --> COLLECT["Collect Tranco ranks"]
+    CRON["Monday 04:17 UTC<br/>popularity.yml"] --> COLLECT["Collect Tranco ranks<br/>and Wikipedia pageviews"]
     COLLECT --> COMPUTE["Compute shelves<br/>deterministic Python"]
     COMPUTE -.->|"optional, M3"| REPORT["Claude writes<br/>docs/popularity/WEEK.md"]
     COMPUTE --> PR2["PR: data(popularity): week WEEK"]
