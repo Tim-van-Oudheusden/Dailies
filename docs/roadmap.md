@@ -3,8 +3,9 @@
 Where Dailies goes after the MVP. The original plan, M0 to M5, is §16 of the
 [MVP-first proposal](proposals/mvp-first.md#16-roadmap), tracked by #1; it stays there as the record. This page picks
 up from it: where the project stands, the next milestone, where effort goes when nothing on that milestone is ready,
-and what is deliberately left off. Every number below comes from `main`, the GitHub releases or the issues named next
-to it, as of 2026-11-17; the M4 state is as of 2026-11-20 and the v0.3.3 baseline row as of 2026-11-30.
+and what is deliberately left off. Every number below comes from `main`, the GitHub releases, FlatPark's install stats
+or the issues named next to it, as of 2026-11-17; the M4 state is as of 2026-11-20, the v0.3.3 baseline row as of
+2026-11-30 and the FlatPark installs row as of 2026-12-03.
 
 ## Where things stand
 
@@ -29,9 +30,17 @@ each new release by itself, so a release needs no step for it.
 | Stars / forks | 0 / 0 |
 | Release downloads (both bundles plus the FlatPark payload) | v0.3.0: 4, v0.3.1: 8, v0.3.2: 4 |
 | v0.3.3 downloads before the announcement (2026-11-30), the release FlatPark pinned at launch | FlatPark payload: 34, x86_64 bundle: 3, aarch64 bundle: 1 |
+| FlatPark installs before the announcement (through 2026-12-03, [`totals.json`](https://dl.flatpark.org/stats/totals.json)) | installs: 5, updates: 2, active: 5; all x86_64 |
 | Catalog | 117 games, all `active` |
 | Games added after 2026-10-16 | 1: Mapcade (#469, 2026-11-15), submitted through the form by an outside contributor |
 | Candidate backlog (`scripts/catalog_candidates.py`, #313) | about 650 games The Dles has and the catalog lacks (October 2026); none added from it yet |
+
+The GitHub counter on `Dailies-flatpark.tar.xz` counts FlatPark's own fetches too: its pin sweep, unpack check and
+publish download each new payload. FlatPark's stats saw 2 user pulls of v0.3.4 against 17 GitHub downloads of its
+payload, so read the payload row as an upper bound and the FlatPark row as the user count. Those stats are FlatPark's
+daily rollup of pulls from its repository, by app: `installs` and `updates` count pulls, and `active` is a floor on
+installations in use ([`rollup-install-stats.mjs`](https://github.com/flatpark/flatpark/blob/main/scripts/rollup-install-stats.mjs)).
+Per-day figures are under `https://dl.flatpark.org/stats/daily/<YYYY-MM-DD>.json`.
 
 **Where the work went.** Of the 127 commits on `main` from `v0.3.0` (2026-10-29) to 2026-11-17, 34 are `test`, 29
 `ci`, 21 `docs`, 26 `fix` (about half of them user-visible) and 1 `feat`. With M5 closed and M4 out of reach, nothing
@@ -53,8 +62,9 @@ are being played now.
 - [x] `flatpak install flatpark io.github.tim_van_oudheusden.Dailies` installs the newest release (v0.3.3 on
   2026-11-20). This was also M4's exit criterion, and meeting it closed M4.
 - [ ] The catalog has grown by at least 20 active games since 2026-11-17, across at least two monthly candidate runs.
-- [ ] Two weeks after the announcement, the stars, release downloads and any FlatPark install count are recorded on
-  #259, next to the baseline above.
+- [ ] Two weeks after the announcement, the stars, release downloads and FlatPark's `installs`, `updates` and
+  `active` for `io.github.tim_van_oudheusden.Dailies` in [`totals.json`](https://dl.flatpark.org/stats/totals.json) are
+  recorded on #259, next to the baseline above.
 
 ### Catalog runs
 
