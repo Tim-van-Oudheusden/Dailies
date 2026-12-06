@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from dailies.core import cache
-from dailies.core.cache import Backoff, CacheDir, Outcome, Refresh, Request, Response
+from dailies.core.cache import Backoff, CacheDir, Outcome, Refresh, Request, Response, fails_over
 
 DATA = Path(__file__).resolve().parents[2] / "data" / "v1"
 GAMES = (DATA / "games.json").read_bytes()
@@ -28,6 +28,17 @@ def refresh(cache_dir: CacheDir, name: str = "games", **kwargs: object) -> Refre
 
 def snapshot(directory: Path) -> dict[str, bytes]:
     return {path.name: path.read_bytes() for path in sorted(directory.iterdir())}
+
+
+# fails_over
+
+
+@pytest.mark.parametrize(
+    ("status", "expected"),
+    [(None, True), (429, True), (500, True), (503, True), (200, False), (404, False), (408, False)],
+)
+def test_fails_over_on_no_answer_429_and_5xx_only(status: int | None, expected: bool) -> None:
+    assert fails_over(status) is expected
 
 
 # CacheDir

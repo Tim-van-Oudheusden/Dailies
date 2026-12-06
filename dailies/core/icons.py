@@ -16,7 +16,7 @@ from datetime import datetime, timedelta
 from http import HTTPStatus
 from pathlib import Path, PurePosixPath
 
-from dailies.core.cache import Outcome, Request, Response
+from dailies.core.cache import Outcome, Request, Response, fails_over
 from dailies.core.catalog import ICON_PATH
 
 log = logging.getLogger(__name__)
@@ -163,7 +163,7 @@ class IconFetch:
             return self._write(
                 Outcome.UPDATED, lambda: self._cache.store(self.icon, response.body, response.etag, self._now)
             )
-        if status is None or status == HTTPStatus.TOO_MANY_REQUESTS or status >= HTTPStatus.INTERNAL_SERVER_ERROR:
+        if fails_over(status):
             log.info("%s: %s failed (%s), trying the next URL", self.icon, url, status or "network error")
             return self._next_request()
         log.info("%s: %s answered %s", self.icon, url, status)

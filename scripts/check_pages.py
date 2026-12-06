@@ -13,7 +13,7 @@ the hour before the run puts a real mismatch off by one night. A file Pages does
 icons are not compared: they follow the catalog, and a stale games.json is the signal. The standard library is enough.
 
 A request that fails the way the app treats as transient (no answer, or one that breaks off or cannot be parsed, a
-timeout, a 429 or a 5xx: Refresh.handle in dailies/core/cache.py tries the next data URL on those) is sent again,
+timeout, a 429 or a 5xx: fails_over in dailies/core/cache.py tries the next data URL on those) is sent again,
 ATTEMPTS times in all and RETRY_DELAY seconds apart, before it fails the row: one dropped connection says nothing about
 what Pages serves (#462, #532). Any other answer, a 404 included, fails at once.
 
