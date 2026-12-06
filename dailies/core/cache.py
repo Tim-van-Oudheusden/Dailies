@@ -78,12 +78,12 @@ class Response:
     body: bytes = b""
     etag: str | None = None
     retry_after: str | None = None
+    error: str | None = None
 
 
 def fails_over(status: int | None) -> bool:
     """Whether an answer with `status` (None: no answer) sends a fetch on to the next data URL."""
     return status is None or status == HTTPStatus.TOO_MANY_REQUESTS or status >= HTTPStatus.INTERNAL_SERVER_ERROR
-    error: str | None = None
 
 
 class CacheDir:
