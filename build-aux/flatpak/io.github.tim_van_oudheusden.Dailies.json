@@ -35,7 +35,8 @@
         {
           "type": "git",
           "url": "https://github.com/Tim-van-Oudheusden/Dailies.git",
-          "commit": "cb4304d7fe7e1991ed0922a7506012a8acd45d36",
+          "tag": "v0.3.4",
+          "commit": "1429778197b444016e4d6ad7f852c57f11937f45",
           "x-checker-data": {
             "type": "git",
             "tag-pattern": "^v([\\d.]+)$",
