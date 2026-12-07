@@ -4,8 +4,9 @@ Each check is a function that returns a list of violations for one document; the
 repository's docs, the tests at the bottom feed each one an inline fixture that breaks it. The sources of truth are
 the `release.yml` publish step (release assets), `AUTO_MERGE_JOBS` in `test_workflows.py` (who merges a bot pull
 request), the data files `dailies/data/fetcher.py` requests, the permissions and environments of every workflow, and
-the `name:` of every issue form in `.github/ISSUE_TEMPLATE/` (the names the issue chooser shows). The download list
-is checked in the README privacy bullet, the `BRANDING.md` Private principle and the data README.
+the `name:` of every issue form in `.github/ISSUE_TEMPLATE/` (the names the issue chooser shows), and the modules under
+`dailies/` (the architecture's module table, #619). The download list is checked in the README privacy bullet, the
+`BRANDING.md` Private principle and the data README.
 
 Not covered, because prose cannot be checked mechanically: status and history sentences, and runbook error text. Of the
 README "Installing" list only the "Install from FlatPark" bullet is checked, against the release body (the bundle
@@ -42,6 +43,7 @@ FETCHER = ROOT / "dailies" / "data" / "fetcher.py"
 RELEASE_CHECK = ROOT / "scripts" / "release_check.py"
 CONTRIBUTING = ROOT / "CONTRIBUTING.md"
 ISSUE_TEMPLATES = ROOT / ".github" / "ISSUE_TEMPLATE"
+PACKAGE = ROOT / "dailies"
 
 # Docs that describe the project today. Proposals and research notes record what was decided or found at the time.
 HISTORICAL_DOCS = ("docs/proposals/", "docs/research/")
@@ -266,6 +268,30 @@ def form_name_violations(name: str, markdown: str, forms: set[str]) -> list[str]
     ]
 
 
+# --- 7. the module table --------------------------------------------------------------------------------------------
+
+
+def package_modules(package: Path = PACKAGE) -> set[str]:
+    """Every module under `package` the module table describes, relative to it; package markers have no row."""
+    paths = [*package.rglob("*.py"), *package.rglob("*.py.in")]
+    return {path.relative_to(package).as_posix() for path in paths if path.name not in ("__init__.py", "__main__.py")}
+
+
+def module_rows(markdown: str) -> set[str]:
+    """The module each row of the architecture's "Modules" table names in its first cell."""
+    section = re.search(r"^### Modules\n(.*?)(?=^#)", markdown, re.DOTALL | re.MULTILINE)
+    rows = [line for line in (section.group(1) if section else "").splitlines() if line.startswith("|")]
+    return {name for row in rows for name in re.findall(r"^\|\s*`([^`]+)`", row)}
+
+
+def module_table_violations(modules: set[str], markdown: str) -> list[str]:
+    rows = module_rows(markdown)
+    return [f"dailies/{name} has no row in the architecture's module table" for name in sorted(modules - rows)] + [
+        f"the architecture's module table has a row for dailies/{name}, which does not exist"
+        for name in sorted(rows - modules)
+    ]
+
+
 # --- the repository's files -------------------------------------------------------------------------------------------
 
 
@@ -336,6 +362,12 @@ def test_every_named_issue_form_exists() -> None:
         for violation in form_name_violations(str(path.relative_to(ROOT)), text_of(path), forms)
     ]
     assert violations == []
+
+
+def test_every_module_has_a_row_in_the_module_table() -> None:
+    modules = package_modules()
+    assert "core/cache.py" in modules, "no module found under dailies/"
+    assert module_table_violations(modules, text_of(ARCHITECTURE)) == []
 
 
 # --- fixtures: each check fails when its claim drifts -----------------------------------------------------------------
@@ -522,3 +554,47 @@ def test_fixture_issue_form_name_across_a_line_break_passes() -> None:
 
 def test_fixture_bold_text_not_followed_by_form_is_not_a_form_name() -> None:
     assert form_name_violations("d.md", "the **Add a game** button and the **New game** formats", {"Issue"}) == []
+
+
+MODULE_TABLE = """### Modules
+
+| Module | Uses `gi` | Responsibility |
+|---|---|---|
+| `core/models.py` | no | Frozen `Game` dataclass; see `core/catalog.py` |
+| `config.py.in` | none | `APP_ID` |
+
+### Startup sequence
+
+| `core/extra.py` | no | A table in another section |
+"""
+
+
+def test_fixture_module_table_matching_the_package_passes() -> None:
+    assert module_table_violations({"core/models.py", "config.py.in"}, MODULE_TABLE) == []
+
+
+def test_fixture_module_without_a_row_fails() -> None:
+    assert module_table_violations({"core/models.py", "config.py.in", "core/web.py"}, MODULE_TABLE) == [
+        "dailies/core/web.py has no row in the architecture's module table"
+    ]
+
+
+def test_fixture_row_for_a_missing_module_fails() -> None:
+    assert module_table_violations({"core/models.py"}, MODULE_TABLE) == [
+        "the architecture's module table has a row for dailies/config.py.in, which does not exist"
+    ]
+
+
+def test_fixture_package_modules_skip_package_markers(tmp_path: Path) -> None:
+    for name in (
+        "__init__.py",
+        "__main__.py",
+        "window.py",
+        "config.py.in",
+        "config.pyi",
+        "core/__init__.py",
+        "core/a.py",
+    ):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text("", encoding="utf-8")
+    assert package_modules(tmp_path) == {"window.py", "config.py.in", "core/a.py"}
