@@ -81,6 +81,11 @@ class Response:
     error: str | None = None
 
 
+def fails_over(status: int | None) -> bool:
+    """Whether an answer with `status` (None: no answer) sends a fetch on to the next data URL."""
+    return status is None or status == HTTPStatus.TOO_MANY_REQUESTS or status >= HTTPStatus.INTERNAL_SERVER_ERROR
+
+
 class CacheDir:
     """The cache directory, `$XDG_CACHE_HOME/dailies/v1` in the app."""
 
@@ -241,7 +246,7 @@ class Refresh:
             return self._write(Outcome.NOT_MODIFIED, lambda: self._cache.touch(self.name, self._now))
         if status == HTTPStatus.OK:
             return self._accept(url, response)
-        if status is None or status == HTTPStatus.TOO_MANY_REQUESTS or status >= HTTPStatus.INTERNAL_SERVER_ERROR:
+        if fails_over(status):
             reason = status or response.error or "network error"
             log.warning("%s: %s failed (%s), trying the next URL", self.name, url, reason)
             if until := parse_retry_after(response.retry_after, self._now, longest=MAX_AGE[self.name]):
