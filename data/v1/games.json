@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-01T21:15:30Z",
+  "generated_at": "2026-12-08T00:27:07Z",
   "games": [
     {
       "id": "absurdle",
@@ -3097,6 +3097,31 @@
           "date": "2026-10-15",
           "event": "added",
           "note": "seed"
+        }
+      ]
+    },
+    {
+      "id": "timeturtle",
+      "name": "TimeTurtle",
+      "url": "https://timeturtle.org/",
+      "category": "trivia",
+      "difficulty": "medium",
+      "description": "Visit five moments in history a day and slide to the year each one happened, from AD 1 to today.",
+      "tags": [
+        "history"
+      ],
+      "language": "en",
+      "added": "2026-12-08",
+      "status": "active",
+      "domain": "timeturtle.org",
+      "icon": "icons/timeturtle.png",
+      "icon_source": "site",
+      "source_issue": 623,
+      "history": [
+        {
+          "date": "2026-12-08",
+          "event": "added",
+          "note": "issue #623"
         }
       ]
     },
