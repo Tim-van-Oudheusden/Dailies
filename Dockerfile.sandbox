@@ -15,8 +15,8 @@
 # the build then fails with "manifest unknown" (#582); the nightly compliance row "Agent sandbox base image on quay.io"
 # (scripts/check_sandbox_base.py) fails that night and prints the digest to pin. To bump it, read the tag's digest with
 # `skopeo inspect docker://quay.io/gnome_infrastructure/gnome-build-meta:sdk-51 | jq -r .Digest` and update the date.
-# sdk-51 as of 2026-12-03.
-FROM quay.io/gnome_infrastructure/gnome-build-meta:sdk-51@sha256:8618cd74c44ba3aca08dfa46b5ddbe4f0eec7a64367c32c8162216c664551916
+# sdk-51 as of 2026-12-08.
+FROM quay.io/gnome_infrastructure/gnome-build-meta:sdk-51@sha256:83981f53915a050ea47542377ce0e4f72e139ca90f4b6dcd25e38ec693aaea73
 
 # The versions .github/workflows/ci.yml installs (Build, lint, test and Static checks); bump them together.
 ARG RUFF_VERSION=0.17.1
