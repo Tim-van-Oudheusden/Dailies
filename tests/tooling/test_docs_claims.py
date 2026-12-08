@@ -4,7 +4,8 @@ Each check is a function that returns a list of violations for one document; the
 repository's docs, the tests at the bottom feed each one an inline fixture that breaks it. The sources of truth are
 the `release.yml` publish step (release assets), `AUTO_MERGE_JOBS` in `test_workflows.py` (who merges a bot pull
 request), the data files `dailies/data/fetcher.py` requests, the permissions and environments of every workflow, and
-the `name:` of every issue form in `.github/ISSUE_TEMPLATE/` (the names the issue chooser shows).
+the `name:` of every issue form in `.github/ISSUE_TEMPLATE/` (the names the issue chooser shows). The download list
+is checked in the README privacy bullet, the `BRANDING.md` Private principle and the data README.
 
 Not covered, because prose cannot be checked mechanically: status and history sentences, and runbook error text. Of the
 README "Installing" list only the "Install from FlatPark" bullet is checked, against the release body (the bundle
@@ -35,6 +36,7 @@ README = ROOT / "README.md"
 ARCHITECTURE = ROOT / "docs" / "architecture.md"
 BAD_RELEASE = ROOT / "docs" / "runbooks" / "bad-release.md"
 MULTI_AGENT = ROOT / "docs" / "multi-agent.md"
+BRANDING = ROOT / "BRANDING.md"
 DATA_README = ROOT / "data" / "v1" / "README.md"
 FETCHER = ROOT / "dailies" / "data" / "fetcher.py"
 RELEASE_CHECK = ROOT / "scripts" / "release_check.py"
@@ -165,6 +167,11 @@ def fetched_files(source: str) -> list[str]:
 
 def privacy_bullet(readme: str) -> str:
     match = re.search(r"^- \*\*No account, no tracking\.\*\*.*?(?=^- \*\*|^\S|\Z)", readme, re.DOTALL | re.MULTILINE)
+    return squash(match.group(0)) if match else ""
+
+
+def private_bullet(branding: str) -> str:
+    match = re.search(r"^- \*\*Private\.\*\*.*?(?=^- \*\*|^\S|\Z)", branding, re.DOTALL | re.MULTILINE)
     return squash(match.group(0)) if match else ""
 
 
@@ -304,6 +311,9 @@ def test_every_downloaded_file_is_named_in_the_readme_and_the_data_readme() -> N
     bullet = privacy_bullet(text_of(README))
     assert bullet
     assert download_violations("README.md", bullet, {file: README_PHRASES[file] for file in files}) == []
+    private = private_bullet(text_of(BRANDING))
+    assert private
+    assert download_violations("BRANDING.md", private, {file: README_PHRASES[file] for file in files}) == []
     assert download_violations("data/v1/README.md", text_of(DATA_README), {file: file for file in files}) == []
 
 
@@ -402,6 +412,15 @@ def test_fixture_download_missing_from_a_doc_fails() -> None:
 def test_fixture_privacy_bullet_is_cut_at_the_next_bullet() -> None:
     readme = "- **No account, no tracking.** Downloads the list\n  and the icons.\n- **Next.** shelves\n"
     assert privacy_bullet(readme) == "- **No account, no tracking.** Downloads the list and the icons."
+
+
+def test_fixture_private_bullet_missing_a_download_fails() -> None:
+    branding = "- **Private.** No account. Only the game list downloads.\n- **Works offline.** shelves and icons\n"
+    bullet = private_bullet(branding)
+    assert bullet == "- **Private.** No account. Only the game list downloads."
+    assert download_violations("BRANDING.md", bullet, {"popularity.json": "shelves"}) == [
+        "BRANDING.md does not name 'shelves', which the app downloads"
+    ]
 
 
 @pytest.mark.parametrize(
