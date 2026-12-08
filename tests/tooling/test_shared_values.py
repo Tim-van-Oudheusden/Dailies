@@ -13,21 +13,26 @@ the check. Add an extractor kind (a regex for a file Python cannot parse, say) w
 its pattern matches exactly once.
 """
 
+import importlib.util
 import json
 import re
+import urllib.error
 from collections.abc import Callable
 from dataclasses import dataclass
+from email.message import Message
 from enum import Enum
 from pathlib import Path
 from types import ModuleType
 
 import pytest
 
-from dailies.core import web
+from dailies.core import cache, web
 from dailies.core.models import Category, Difficulty, Status
 
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG_SCHEMA = ROOT / "data" / "v1" / "schema" / "catalog.schema.json"
+CHECK_PAGES = ROOT / "scripts" / "check_pages.py"
+HTTP_STATUSES = range(100, 600)
 
 
 @dataclass(frozen=True)
@@ -97,6 +102,37 @@ def catalog_enum(field: str) -> Copy:
     return json_list(CATALOG_SCHEMA, "$defs", "game", "properties", field, "enum")
 
 
+def load_script(path: Path) -> ModuleType:
+    """A script under scripts/, which runs with `python3 -I` and so cannot be imported as a package module."""
+    spec = importlib.util.spec_from_file_location(path.stem, path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def statuses_where(where: str, holds: Callable[[], Callable[[int], bool]]) -> Copy:
+    """The HTTP status codes, 100 to 599, for which the predicate that `holds()` returns is true."""
+
+    def read() -> tuple[str, ...]:
+        predicate = holds()
+        return tuple(str(code) for code in HTTP_STATUSES if predicate(code))
+
+    return Copy(where, read)
+
+
+def check_pages_transient() -> Callable[[int], bool]:
+    """Whether check_pages.py retries a request that Pages answers with a given status code."""
+    script = load_script(CHECK_PAGES)
+
+    def transient(code: int) -> bool:
+        error = urllib.error.HTTPError(CHECK_PAGES.name, code, "status", Message(), None)
+        return script.transient(error)
+
+    return transient
+
+
 SHARED_VALUES: dict[str, tuple[Copy, ...]] = {
     "catalog category ids, in sidebar order": (enum_values(Category), catalog_enum("category")),
     "catalog difficulty ids, easiest first": (enum_values(Difficulty), catalog_enum("difficulty")),
@@ -104,6 +140,10 @@ SHARED_VALUES: dict[str, tuple[Copy, ...]] = {
     "catalog game id pattern": (
         json_anchored_pattern(CATALOG_SCHEMA, "$defs", "game", "properties", "id", "pattern"),
         compiled_pattern(web, "_GAME_ID"),
+    ),
+    "HTTP statuses that fail over to the next data URL": (
+        statuses_where("dailies.core.cache.fails_over", lambda: cache.fails_over),
+        statuses_where("scripts/check_pages.py transient", check_pages_transient),
     ),
 }
 
