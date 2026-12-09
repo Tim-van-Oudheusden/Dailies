@@ -4,8 +4,9 @@ Each check is a function that returns a list of violations for one document; the
 repository's docs, the tests at the bottom feed each one an inline fixture that breaks it. The sources of truth are
 the `release.yml` publish step (release assets), `AUTO_MERGE_JOBS` in `test_workflows.py` (who merges a bot pull
 request), the data files `dailies/data/fetcher.py` requests, the permissions and environments of every workflow, and
-the `name:` of every issue form in `.github/ISSUE_TEMPLATE/` (the names the issue chooser shows). The download list
-is checked in the README privacy bullet, the `BRANDING.md` Private principle and the data README.
+the `name:` of every issue form in `.github/ISSUE_TEMPLATE/` (the names the issue chooser shows), and the popularity
+sources the `collect.py` step of `popularity.yml` collects (Tranco, and each optional source its flags switch on). The
+download list is checked in the README privacy bullet, the `BRANDING.md` Private principle and the data README.
 
 Not covered, because prose cannot be checked mechanically: status and history sentences, and runbook error text. Of the
 README "Installing" list only the "Install from FlatPark" bullet is checked, against the release body (the bundle
@@ -29,6 +30,7 @@ from tests.tooling.test_workflows import (
     environment_of,
     jobs_of,
     load_yaml,
+    steps_of,
     workflow_files,
 )
 
@@ -266,6 +268,41 @@ def form_name_violations(name: str, markdown: str, forms: set[str]) -> list[str]
     ]
 
 
+# --- 7. popularity sources --------------------------------------------------------------------------------------------
+
+# The optional sources of `scripts/popularity/collect.py`: the flag that switches each on, and how the docs name it.
+POPULARITY_FLAGS = {"--wikipedia": "Wikipedia", "--hn": "Hacker News", "--radar": "Cloudflare Radar"}
+COLLECT_NODE = re.compile(r"\bCOLLECT\[\"(?P<text>[^\"]*)\"\]")
+
+
+def collected_sources(workflow: dict) -> list[str]:
+    """Tranco, and the source each flag on the `collect.py` step enables."""
+    sources = ["Tranco"]
+    for _, step in steps_of(workflow):
+        run = str(step.get("run") or "")
+        if "popularity/collect.py" in run:
+            sources.extend(name for flag, name in POPULARITY_FLAGS.items() if re.search(rf"(?<!\S){flag}(?!\S)", run))
+    return sources
+
+
+def shelves_bullet(readme: str) -> str:
+    match = re.search(r"^- \*\*This week's shelves\.\*\*.*?(?=^- \*\*|^\S|\Z)", readme, re.DOTALL | re.MULTILINE)
+    return squash(match.group(0)) if match else ""
+
+
+def collect_node(markdown: str) -> str:
+    match = COLLECT_NODE.search(markdown)
+    return match["text"].replace("<br/>", " ") if match else ""
+
+
+def source_violations(name: str, text: str, sources: list[str]) -> list[str]:
+    return [
+        f"{name} does not name {source!r}, which the popularity workflow collects"
+        for source in sources
+        if source not in text
+    ]
+
+
 # --- the repository's files -------------------------------------------------------------------------------------------
 
 
@@ -336,6 +373,19 @@ def test_every_named_issue_form_exists() -> None:
         for violation in form_name_violations(str(path.relative_to(ROOT)), text_of(path), forms)
     ]
     assert violations == []
+
+
+def test_every_collected_popularity_source_is_named_in_the_readme_and_both_diagrams() -> None:
+    sources = collected_sources(load_yaml(text_of(WORKFLOWS / "popularity.yml")))
+    assert sources[0] == "Tranco"
+    assert len(sources) > 1, "the collect step enables no optional source"
+    bullet = shelves_bullet(text_of(README))
+    assert bullet, "README has no 'This week's shelves' bullet"
+    assert source_violations("README.md shelves bullet", bullet, sources) == []
+    for path in (README, ARCHITECTURE):
+        node = collect_node(text_of(path))
+        assert node, f"{path.name} has no COLLECT diagram node"
+        assert source_violations(f"{path.name} COLLECT node", node, sources) == []
 
 
 # --- fixtures: each check fails when its claim drifts -----------------------------------------------------------------
@@ -522,3 +572,40 @@ def test_fixture_issue_form_name_across_a_line_break_passes() -> None:
 
 def test_fixture_bold_text_not_followed_by_form_is_not_a_form_name() -> None:
     assert form_name_violations("d.md", "the **Add a game** button and the **New game** formats", {"Issue"}) == []
+
+
+COLLECT_WORKFLOW = """jobs:
+  run:
+    steps:
+      - name: Collect
+        run: >-
+          python -I scripts/popularity/collect.py --catalog c.json --out o/
+          --wikipedia
+"""
+
+
+def test_fixture_collected_sources_follow_the_collect_flags() -> None:
+    assert collected_sources(load_yaml(COLLECT_WORKFLOW)) == ["Tranco", "Wikipedia"]
+    assert collected_sources(load_yaml(COLLECT_WORKFLOW.replace("--wikipedia", "--hn --radar"))) == [
+        "Tranco",
+        "Hacker News",
+        "Cloudflare Radar",
+    ]
+
+
+def test_fixture_shelves_bullet_is_cut_at_the_next_bullet() -> None:
+    readme = "- **This week's shelves.** From Tranco\n  and Wikipedia.\n- **Next.** Hacker News\n"
+    assert shelves_bullet(readme) == "- **This week's shelves.** From Tranco and Wikipedia."
+
+
+def test_fixture_shelves_bullet_missing_an_enabled_source_fails() -> None:
+    bullet = shelves_bullet("- **This week's shelves.** Computed from the Tranco rank.\n- **Next.**\n")
+    assert source_violations("README.md", bullet, ["Tranco", "Wikipedia"]) == [
+        "README.md does not name 'Wikipedia', which the popularity workflow collects"
+    ]
+
+
+def test_fixture_collect_node_text_is_read_from_the_diagram() -> None:
+    assert collect_node('A --> COLLECT["Collect Tranco ranks<br/>and Wikipedia pageviews"]') == (
+        "Collect Tranco ranks and Wikipedia pageviews"
+    )
